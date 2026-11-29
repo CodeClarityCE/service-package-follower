@@ -3,11 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log"
 	"time"
 
 	"github.com/CodeClarityCE/service-knowledge/src/mirrors/js"
 	"github.com/CodeClarityCE/service-knowledge/src/mirrors/php"
+	"github.com/CodeClarityCE/service-knowledge/src/utilities/tools"
 	amqp_helper "github.com/CodeClarityCE/utility-amqp-helper"
 	"github.com/CodeClarityCE/utility-boilerplates"
 	types_amqp "github.com/CodeClarityCE/utility-types/amqp"
@@ -46,12 +49,18 @@ func importedLanguage(language string) string {
 	return language
 }
 
-// markPackageImportDone records the language's import as done and resumes an updating analysis.
-// One UPDATE locks the row, so an analysis that already ended stays ended.
-func markPackageImportDone(ctx context.Context, db bun.IDB, analysisId uuid.UUID, language string, finished time.Time) error {
+// markPackageImportDone records the import as done and resumes the analysis, or fails it when
+// failureReason is set. One UPDATE locks the row, so an analysis that already ended stays ended.
+func markPackageImportDone(ctx context.Context, db bun.IDB, analysisId uuid.UUID, language string, finished time.Time, failureReason string) error {
 	terminal := []codeclarity.AnalysisStatus{codeclarity.COMPLETED, codeclarity.FAILURE, codeclarity.CANCELLED}
-	_, err := db.NewUpdate().Model((*codeclarity.Analysis)(nil)).
-		Set("status = CASE WHEN status = ? THEN ? ELSE status END", codeclarity.UPDATING_DB, codeclarity.ONGOING).
+	update := db.NewUpdate().Model((*codeclarity.Analysis)(nil))
+	if failureReason == "" {
+		update = update.Set("status = CASE WHEN status = ? THEN ? ELSE status END", codeclarity.UPDATING_DB, codeclarity.ONGOING)
+	} else {
+		update = update.Set("status = ?", codeclarity.FAILURE).
+			Set("failure_reason = COALESCE(failure_reason, ?)", codeclarity.SanitizeFailureReason(failureReason))
+	}
+	_, err := update.
 		Set("config = jsonb_set(COALESCE(config, '{}'::jsonb), '{"+packageImportDoneKey+"}', COALESCE(config->'"+packageImportDoneKey+"', '{}'::jsonb) || jsonb_build_object(?::text, ?::text))", language, finished.Format(time.RFC3339Nano)).
 		Where("id = ?", analysisId).
 		Where("status NOT IN (?)", bun.List(terminal)).
@@ -68,9 +77,12 @@ var registryImporters = map[string]importer{
 	"php":        php.ImportListWithBatching,
 }
 
-// importPackages imports the packages of an analysis.
-// A failure only logs: the analysis carries on with the rows that exist.
-func importPackages(db *bun.DB, importers map[string]importer, language string, names []string, analysisId uuid.UUID) {
+// retryHint ends each import failure reason.
+const retryHint = "Try again shortly, or contact your administrator if it keeps failing."
+
+// importPackages imports the packages of an analysis and returns why the analysis must fail, or "".
+// Packages the registry does not have, such as private ones, only log a warning.
+func importPackages(db *bun.DB, importers map[string]importer, language string, names []string, analysisId uuid.UUID) string {
 	language = importedLanguage(language)
 	logger := logrus.WithFields(logrus.Fields{
 		"analysis_id": analysisId.String(),
@@ -80,14 +92,26 @@ func importPackages(db *bun.DB, importers map[string]importer, language string, 
 	importList, ok := importers[language]
 	if !ok {
 		logger.Warn("Skipping the package import of an unknown language")
-		return
+		return ""
 	}
 	logger.Info("Importing package metadata")
-	if err := importList(db, names); err != nil {
-		logger.WithError(err).Error("Package metadata import failed")
-		return
+	err := importList(db, names)
+	if err == nil {
+		logger.Info("Package metadata imported")
+		return ""
 	}
-	logger.Info("Package metadata imported")
+	var unimported *tools.UnimportedPackages
+	if !errors.As(err, &unimported) {
+		logger.WithError(err).Error("Package metadata import failed")
+		return "The " + language + " package import failed. " + retryHint
+	}
+	if len(unimported.Failed) == 0 {
+		logger.WithError(err).WithField("not_found", unimported.NotFound).Warn("The registry does not have some packages")
+		return ""
+	}
+	logger.WithError(err).WithField("failed", unimported.Failed).Error("Package metadata import failed")
+	return fmt.Sprintf("The package import could not fetch %d of %d %s packages, the first: %s. %s",
+		len(unimported.Failed), unimported.Total, language, unimported.Failed[0], retryHint)
 }
 
 // dispatch handles package following messages using ServiceBase databases
@@ -106,10 +130,11 @@ func dispatch(db *boilerplates.ServiceDatabases, d amqp.Delivery) {
 		logrus.WithError(err).WithField("analysis_id", apiMessage.AnalysisId.String()).Error("Could not record the package import start")
 	}
 
-	importPackages(db.Knowledge, registryImporters, apiMessage.Language, apiMessage.PackagesNames, apiMessage.AnalysisId)
+	failureReason := importPackages(db.Knowledge, registryImporters, apiMessage.Language, apiMessage.PackagesNames, apiMessage.AnalysisId)
 
 	// The dispatcher starts the finders only once this is recorded, so record it after the import.
-	if err = markPackageImportDone(context.Background(), db.CodeClarity, apiMessage.AnalysisId, importedLanguage(apiMessage.Language), time.Now()); err != nil {
+	// A failed import fails the analysis instead, so no finder runs on missing packages.
+	if err = markPackageImportDone(context.Background(), db.CodeClarity, apiMessage.AnalysisId, importedLanguage(apiMessage.Language), time.Now(), failureReason); err != nil {
 		logrus.WithError(err).WithField("analysis_id", apiMessage.AnalysisId.String()).Error("Could not record the package import as done")
 	}
 
