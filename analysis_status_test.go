@@ -42,7 +42,7 @@ func TestFinishingAnUpdateRecordsTheImportAsDone(t *testing.T) {
 	defer db.Close()
 
 	finished := time.Date(2026, 11, 27, 9, 30, 0, 0, time.UTC)
-	if err := markPackageImportDone(context.Background(), db, uuid.New(), "php", finished); err != nil {
+	if err := markPackageImportDone(context.Background(), db, uuid.New(), "php", finished, ""); err != nil {
 		t.Fatal(err)
 	}
 	if len(queries) != 1 {
