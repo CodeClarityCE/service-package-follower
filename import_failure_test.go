@@ -64,8 +64,9 @@ func TestAFailedImportKeepsAnEarlierReasonAndSparesAFinishedAnalysis(t *testing.
 	db := analysisDB(t)
 	failed := insertAnalysis(t, db, codeclarity.FAILURE, "js-sbom failed: no lockfile")
 	cancelled := insertAnalysis(t, db, codeclarity.CANCELLED, "")
+	updating := insertAnalysis(t, db, codeclarity.UPDATING_DB, "An earlier reason.")
 
-	for _, id := range []uuid.UUID{failed, cancelled} {
+	for _, id := range []uuid.UUID{failed, cancelled, updating} {
 		if err := markPackageImportDone(context.Background(), db, id, "php", time.Now(), "The php package import failed."); err != nil {
 			t.Fatal(err)
 		}
@@ -76,6 +77,9 @@ func TestAFailedImportKeepsAnEarlierReasonAndSparesAFinishedAnalysis(t *testing.
 	}
 	if doc := readAnalysis(t, db, cancelled); doc.Status != codeclarity.CANCELLED || doc.FailureReason != "" {
 		t.Errorf("cancelled analysis changed: %q %q", doc.Status, doc.FailureReason)
+	}
+	if doc := readAnalysis(t, db, updating); doc.Status != codeclarity.FAILURE || doc.FailureReason != "An earlier reason." {
+		t.Errorf("got status %q and reason %q, want failure keeping the earlier reason", doc.Status, doc.FailureReason)
 	}
 }
 

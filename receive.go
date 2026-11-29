@@ -49,9 +49,8 @@ func importedLanguage(language string) string {
 	return language
 }
 
-// markPackageImportDone records the language's import as done and resumes an updating analysis,
-// or fails it when failureReason is set, keeping any earlier reason.
-// One UPDATE locks the row, so an analysis that already ended stays ended.
+// markPackageImportDone records the import as done and resumes the analysis, or fails it when
+// failureReason is set. One UPDATE locks the row, so an analysis that already ended stays ended.
 func markPackageImportDone(ctx context.Context, db bun.IDB, analysisId uuid.UUID, language string, finished time.Time, failureReason string) error {
 	terminal := []codeclarity.AnalysisStatus{codeclarity.COMPLETED, codeclarity.FAILURE, codeclarity.CANCELLED}
 	update := db.NewUpdate().Model((*codeclarity.Analysis)(nil))
@@ -112,7 +111,7 @@ func importPackages(db *bun.DB, importers map[string]importer, language string, 
 	}
 	logger.WithError(err).WithField("failed", unimported.Failed).Error("Package metadata import failed")
 	return fmt.Sprintf("The package import could not fetch %d of %d %s packages, the first: %s. %s",
-		len(unimported.Failed), len(names), language, unimported.Failed[0], retryHint)
+		len(unimported.Failed), unimported.Total, language, unimported.Failed[0], retryHint)
 }
 
 // dispatch handles package following messages using ServiceBase databases
