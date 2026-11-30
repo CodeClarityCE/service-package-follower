@@ -3,10 +3,10 @@ module github.com/CodeClarityCE/service-package-follower
 go 1.27.4
 
 require (
-	github.com/CodeClarityCE/service-knowledge v0.0.42-alpha
-	github.com/CodeClarityCE/utility-amqp-helper v0.0.24-alpha
-	github.com/CodeClarityCE/utility-boilerplates v0.0.20-alpha
-	github.com/CodeClarityCE/utility-types v0.0.31-alpha
+	github.com/CodeClarityCE/service-knowledge v0.0.43-alpha
+	github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha
+	github.com/CodeClarityCE/utility-boilerplates v0.0.21-alpha
+	github.com/CodeClarityCE/utility-types v0.0.32-alpha
 	github.com/google/uuid v1.6.0
 	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/sirupsen/logrus v1.10.2
@@ -15,8 +15,8 @@ require (
 )
 
 require (
-	github.com/CodeClarityCE/utility-dbhelper v0.0.27-alpha // indirect
-	github.com/CodeClarityCE/utility-node-semver v0.0.16-alpha // indirect
+	github.com/CodeClarityCE/utility-dbhelper v0.0.28-alpha // indirect
+	github.com/CodeClarityCE/utility-node-semver v0.0.17-alpha // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
