@@ -71,10 +71,10 @@ func markPackageImportDone(ctx context.Context, db bun.IDB, analysisId uuid.UUID
 // importer fetches a language's packages into the knowledge database and returns what it could not store.
 type importer func(*bun.DB, []string) error
 
-// registryImporters are the languages whose registries the follower imports from.
+// registryImporters are the languages whose registries the follower imports from, bounded to fit its memory limit.
 var registryImporters = map[string]importer{
-	"javascript": js.ImportListWithBatching,
-	"php":        php.ImportListWithBatching,
+	"javascript": bounded(js.ImportListWithBatching),
+	"php":        bounded(php.ImportListWithBatching),
 }
 
 // retryHint ends each import failure reason.
