@@ -1,5 +1,5 @@
-github.com/CodeClarityCE/service-knowledge v0.0.43-alpha h1:hljJbnryzrASQcWuP0TcUzMBjadA9zEfFeX8F88sc+4=
-github.com/CodeClarityCE/service-knowledge v0.0.43-alpha/go.mod h1:2jI7BHOtfMoUQPrzevSRd9FkwEpyi/p2LvTDNGuKYzE=
+github.com/CodeClarityCE/service-knowledge v0.0.44-alpha h1:q4uGEKr779ZM2HhsuUZb3UvTUAgIYpzw43zb0djZ9v4=
+github.com/CodeClarityCE/service-knowledge v0.0.44-alpha/go.mod h1:2jI7BHOtfMoUQPrzevSRd9FkwEpyi/p2LvTDNGuKYzE=
 github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha h1:AZCBJrUhWyV3QZ9H2zRGUf497+e7FkYECED3zPUl0Gg=
 github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha/go.mod h1:VjbtEgbHOhDvBWrG4ikduTKmiMDjHZ1VEzO0oUmZ0jY=
 github.com/CodeClarityCE/utility-boilerplates v0.0.21-alpha h1:9hF8tB19r79kvjkGuN3zp4iU5XcbrnZ3I8+JoPAcrJ4=
