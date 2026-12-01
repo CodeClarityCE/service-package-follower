@@ -17,7 +17,6 @@ Secure your software empower your team.
   - [Contributing](#contributing)
   - [Reporting Issues](#reporting-issues)
 
-
 </details>
 
 ---
@@ -26,7 +25,7 @@ Secure your software empower your team.
 
 The package follower imports the packages an SBOM lists into the knowledge database during an analysis. Once a day it also refreshes the published versions of every top-level dependency that a project's current analysis declares, so new versions reach the Updates list without re-analysing (ADR 0027). Only one replica runs the refresh at a time, and registry failures are only logged.
 
-`PACKAGE_REFRESH_INTERVAL` sets how often the refresh runs, as a Go duration (default `24h`); `0` or `off` turns it off.
+`PACKAGE_REFRESH_INTERVAL` sets how often the refresh runs, as a Go duration (default `24h`); `0` or `off` turns it off. Each replica refreshes a minute after it starts, then at every multiple of the interval in UTC (midnight UTC by default), so replicas tick together and one of them runs.
 
 ## Contributing
 

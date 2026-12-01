@@ -266,3 +266,21 @@ func TestTheRefreshIntervalDefaultsToADayAndCanBeTurnedOff(t *testing.T) {
 		}
 	}
 }
+
+func TestRefreshTicksFallOnWallClockMultiplesOfTheIntervalInUTC(t *testing.T) {
+	paris := time.FixedZone("CET", 3600)
+	for _, c := range []struct {
+		now      time.Time
+		interval time.Duration
+		want     time.Time
+	}{
+		{time.Date(2026, 12, 1, 9, 30, 0, 0, time.UTC), 24 * time.Hour, time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)},
+		{time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), 24 * time.Hour, time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)},
+		{time.Date(2026, 12, 1, 0, 30, 0, 0, paris), 24 * time.Hour, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)},
+		{time.Date(2026, 12, 1, 9, 30, 0, 0, time.UTC), 6 * time.Hour, time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)},
+	} {
+		if got := nextRefresh(c.now, c.interval); !got.Equal(c.want) {
+			t.Errorf("nextRefresh(%v, %v) = %v, want %v", c.now, c.interval, got, c.want)
+		}
+	}
+}
