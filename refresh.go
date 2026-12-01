@@ -39,7 +39,13 @@ func refreshInterval() time.Duration {
 	return interval
 }
 
-// scheduleRefresh runs the refresh after a short delay, then every interval, until ctx ends.
+// nextRefresh is the next wall-clock multiple of the interval after now, in UTC,
+// so every replica ticks at the same moment and the advisory lock lets one of them run.
+func nextRefresh(now time.Time, interval time.Duration) time.Time {
+	return now.UTC().Truncate(interval).Add(interval)
+}
+
+// scheduleRefresh runs the refresh after a short delay, then on each multiple of the interval, until ctx ends.
 func scheduleRefresh(ctx context.Context, interval time.Duration, codeclarityDB, knowledgeDB *bun.DB) {
 	if interval == 0 {
 		logrus.Info("The top-level package version refresh is off")
@@ -55,7 +61,7 @@ func scheduleRefresh(ctx context.Context, interval time.Duration, codeclarityDB,
 		case <-timer.C:
 		}
 		runRefresh(ctx, codeclarityDB, knowledgeDB)
-		timer.Reset(interval)
+		timer.Reset(time.Until(nextRefresh(time.Now(), interval)))
 	}
 }
 
