@@ -24,6 +24,10 @@ Secure your software empower your team.
 
 # CodeClarity Service - Package Follower
 
+The package follower imports the packages an SBOM lists into the knowledge database during an analysis. Once a day it also refreshes the published versions of every top-level dependency that a project's current analysis declares, so new versions reach the Updates list without re-analysing (ADR 0027). Only one replica runs the refresh at a time, and registry failures are only logged.
+
+`PACKAGE_REFRESH_INTERVAL` sets how often the refresh runs, as a Go duration (default `24h`); `0` or `off` turns it off.
+
 ## Contributing
 
 If you'd like to contribute code or documentation, please see [CONTRIBUTING.md](https://github.com/CodeClarityCE/codeclarity-dev/blob/main/CONTRIBUTING.md) for guidelines on how to do so.
