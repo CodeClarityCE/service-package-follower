@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	"github.com/CodeClarityCE/utility-boilerplates"
@@ -48,6 +49,7 @@ func Follow() {
 	}
 
 	log.Printf("PackageFollower Service started")
+	go scheduleRefresh(context.Background(), refreshInterval(), service.DB.CodeClarity, service.DB.Knowledge)
 	service.WaitForever()
 }
 
