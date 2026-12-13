@@ -3,10 +3,10 @@ module github.com/CodeClarityCE/service-package-follower
 go 1.27.5
 
 require (
-	github.com/CodeClarityCE/service-knowledge v0.0.45-alpha
-	github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha
-	github.com/CodeClarityCE/utility-boilerplates v0.0.21-alpha
-	github.com/CodeClarityCE/utility-types v0.0.32-alpha
+	github.com/CodeClarityCE/service-knowledge v0.0.46-alpha
+	github.com/CodeClarityCE/utility-amqp-helper v0.0.26-alpha
+	github.com/CodeClarityCE/utility-boilerplates v0.0.22-alpha
+	github.com/CodeClarityCE/utility-types v0.0.33-alpha
 	github.com/google/uuid v1.6.0
 	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/sirupsen/logrus v1.10.2
@@ -15,8 +15,8 @@ require (
 )
 
 require (
-	github.com/CodeClarityCE/utility-dbhelper v0.0.28-alpha // indirect
-	github.com/CodeClarityCE/utility-node-semver v0.0.17-alpha // indirect
+	github.com/CodeClarityCE/utility-dbhelper v0.0.29-alpha // indirect
+	github.com/CodeClarityCE/utility-node-semver v0.0.18-alpha // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
@@ -37,6 +37,7 @@ require (
 	go.opentelemetry.io/otel v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
+	golang.org/x/sync v0.22.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/term v0.46.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
